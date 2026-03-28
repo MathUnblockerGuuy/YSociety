@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>fsociety // terminal</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    font-family: monospace;
+    color: #00aaff;
+}
+
+/* MATRIX */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+}
+
+/* FLASH */
+#flash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #00aaff;
+    opacity: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* UI */
+#ui {
+    position: absolute;
+    top: 10%;
+    width: 100%;
+    text-align: center;
+    z-index: 2;
+}
+
+/* MASK */
+#logo {
+    width: 130px;
+    animation: glitch 0.7s infinite;
+    filter: drop-shadow(0 0 10px #00aaff);
+}
+
+/* BUTTON */
+button {
+    margin-top: 15px;
+    padding: 12px 24px;
+    background: black;
+    border: 1px solid #00aaff;
+    color: #00aaff;
+    cursor: pointer;
+}
+
+/* TERMINAL */
+#terminal {
+    margin: 20px auto;
+    width: 60%;
+    height: 220px;
+    border: 1px solid #00aaff;
+    padding: 10px;
+    text-align: left;
+    overflow: hidden;
+    background: rgba(0,0,0,0.4);
+}
+
+/* GLITCH */
+@keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px,1px); }
+    40% { transform: translate(2px,-1px); }
+    60% { transform: translate(-1px,2px); }
+    80% { transform: translate(1px,-2px); }
+    100% { transform: translate(0); }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div id="flash"></div>
+
+<div id="ui">
+
+<!-- fsociety mask -->
+<svg id="logo" viewBox="0 0 200 200">
+<path fill="#00aaff"
+d="M100 15
+C55 15, 25 50, 25 95
+C25 150, 65 185, 100 195
+C135 185, 175 150, 175 95
+C175 50, 145 15, 100 15 Z"/>
+<circle cx="75" cy="95" r="12" fill="black"/>
+<circle cx="125" cy="95" r="12" fill="black"/>
+<path d="M75 135 Q100 155 125 135"
+stroke="black" stroke-width="6" fill="none"/>
+</svg>
+
+<h2>FSOCIETY SYSTEM INTERFACE</h2>
+
+<button onclick="start()">INITIATE SEQUENCE</button>
+
+<div id="terminal"></div>
+
+</div>
+
+<script>
+
+/* ================= MATRIX ================= */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let chars = "01FSOCIETYBYPASSACCESSGRANTED###@@@$$$%%%";
+chars = chars.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix() {
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#00aaff";
+    ctx.font = fontSize + "px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        let text = chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+
+        if (drops[i]*fontSize > canvas.height && Math.random() > 0.975)
+            drops[i] = 0;
+
+        drops[i]++;
+    }
+}
+setInterval(drawMatrix, 30);
+
+/* ================= FLASH ================= */
+function flash() {
+    const f = document.getElementById("flash");
+    f.style.opacity = 0.5;
+    setTimeout(() => f.style.opacity = 0, 120);
+}
+
+/* ================= TERMINAL ================= */
+const terminal = document.getElementById("terminal");
+
+let steps = [
+"booting fsociety kernel...",
+"loading encryption bypass...",
+"connecting secure nodes...",
+"injecting protocol override...",
+"scanning network routes...",
+"decrypting signal layers...",
+"masking digital footprint...",
+"finalizing connection..."
+];
+
+function typeLines(i = 0) {
+    if (i < steps.length) {
+        terminal.innerHTML += steps[i] + "<br>";
+        setTimeout(() => typeLines(i+1), 500);
+    } else {
+        getIP();
+    }
+}
+
+/* ================= IP FETCH (SAFE REAL USER IP) ================= */
+function getIP() {
+    terminal.innerHTML += "<br>retrieving public node address...<br>";
+
+    fetch("https://api.ipify.org?format=json")
+    .then(res => res.json())
+    .then(data => {
+        flash();
+        terminal.innerHTML += "<br>✔ ACCESS GRANTED<br>";
+        terminal.innerHTML += "PUBLIC IP → " + data.ip + "<br>";
+        terminal.innerHTML += "<br>fsociety link established.";
+    })
+    .catch(() => {
+        terminal.innerHTML += "<br>⚠ IP FETCH FAILED (network blocked)";
+    });
+}
+
+/* ================= START ================= */
+function start() {
+    terminal.innerHTML = "";
+    flash();
+    typeLines();
+}
+
+</script>
+
+</body>
+</html>
